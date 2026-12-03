@@ -8,39 +8,14 @@
 -- Still set by hand: Terminal > Keyboard > Option key sends Alt.
 
 ---------------------------------------------------------------------------
--- tmux (~/.tmux.conf), prefix ctrl+a
+-- Split resizing, matching Ghostty's defaults (cmd+ctrl+arrows, cmd+ctrl+=)
 ---------------------------------------------------------------------------
 
--- Let programs that use ctrl+a themselves still receive it.
-rex.bind("ctrl+a>ctrl+a", "pane.send_key", { key = "ctrl+a" })
-
-rex.bind("ctrl+a>r", "client.config.reload")
-
-rex.bind("ctrl+a>k", "pane.focus", { direction = "up" })
-rex.bind("ctrl+a>j", "pane.focus", { direction = "down" })
-rex.bind("ctrl+a>h", "pane.focus", { direction = "left" })
-rex.bind("ctrl+a>l", "pane.focus", { direction = "right" })
-
-rex.bind("ctrl+a>left", "pane.resize", { amount = 5, direction = "left" })
-rex.bind("ctrl+a>right", "pane.resize", { amount = 5, direction = "right" })
-rex.bind("ctrl+a>up", "pane.resize", { amount = 5, direction = "up" })
-rex.bind("ctrl+a>down", "pane.resize", { amount = 5, direction = "down" })
-
--- tmux `bind -r` repeat: ctrl+a then ctrl+r enters, enter or escape leaves.
-rex.mode("repeat", { exclusive = true })
-rex.bind("ctrl+a>ctrl+r", "client.mode.enter", { name = "repeat" })
-rex.bind("repeat/enter", "client.mode.exit")
-rex.bind("repeat/escape", "client.mode.exit")
-
-rex.bind("repeat/k", "pane.focus", { direction = "up" })
-rex.bind("repeat/j", "pane.focus", { direction = "down" })
-rex.bind("repeat/h", "pane.focus", { direction = "left" })
-rex.bind("repeat/l", "pane.focus", { direction = "right" })
-
-rex.bind("repeat/left", "pane.resize", { amount = 5, direction = "left" })
-rex.bind("repeat/right", "pane.resize", { amount = 5, direction = "right" })
-rex.bind("repeat/up", "pane.resize", { amount = 5, direction = "up" })
-rex.bind("repeat/down", "pane.resize", { amount = 5, direction = "down" })
+rex.bind("ctrl+cmd+left", "pane.resize", { direction = "left" })
+rex.bind("ctrl+cmd+right", "pane.resize", { direction = "right" })
+rex.bind("ctrl+cmd+up", "pane.resize", { direction = "up" })
+rex.bind("ctrl+cmd+down", "pane.resize", { direction = "down" })
+rex.bind("ctrl+cmd+=", "pane.balance")
 
 ---------------------------------------------------------------------------
 -- Ghostty vim key table (mac/vim.ghostty), entered with alt+v.
