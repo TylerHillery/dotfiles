@@ -45,7 +45,9 @@ description = "Install Windows Neovim config if missing"
 run = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/scripts/install-neovim-config.ps1"
 
 [tasks."bootstrap:rex-server"]
-description = "Install the Rex server as a service on the tailnet via built-in Tailscale (run as administrator)"
+description = "Install the Rex server as a service listening on this machine's tailnet connection (run as administrator)"
+# Global config is symlinked into ~/.config/mise, so run from the repo (cwd).
+dir = "{{cwd}}"
 run = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/scripts/install-rex-server.ps1"
 
 [tasks."dotfiles:update-differs"]

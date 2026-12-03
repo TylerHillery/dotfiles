@@ -1,13 +1,16 @@
 # Install a Rex server (https://www.superlogical.com/rex) on Windows and run it
-# as a service that joins the tailnet through Rex's built-in Tailscale, so Rex
-# for Mac can connect even though Windows itself isn't on the tailnet.
+# as a service that listens on this machine's existing Tailscale connection
+# (`tailnet://`), so it reuses the tailnet device Windows already has instead
+# of joining as a new one. Tailscale SSH isn't supported on Windows, so Rex for
+# Mac can't reach it over ssh:// the way it reaches WSL2.
 #
-# Run from an administrator terminal: adding the WinGet source and installing
-# the service both need it. After the first run, open the Tailscale sign-in
-# link that `rex server status` prints, then add the host on the Mac as
-# https://<hostname>.<tailnet>.ts.net (Settings > Remote Hosts).
+# Run from an administrator terminal: adding the WinGet source, installing the
+# service and adding the firewall rule all need it. Then add the host on the
+# Mac as http://<computername>.<tailnet>.ts.net:<port> (Settings > Remote
+# Hosts). It's plain HTTP inside Tailscale's encrypted tunnel, and Rex uses
+# Tailscale to check who is connecting.
 param(
-    [string]$TailscaleHostname = "$($env:COMPUTERNAME.ToLower())-windows"
+    [int]$Port = 7297
 )
 
 $ErrorActionPreference = "Stop"
@@ -15,6 +18,10 @@ $ErrorActionPreference = "Stop"
 $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     throw "Run this from a terminal opened with Run as administrator"
+}
+
+if (-not (Get-Command tailscale -ErrorAction SilentlyContinue)) {
+    throw "Tailscale isn't installed; the tailnet listener uses this machine's Tailscale"
 }
 
 if (-not (Get-Command rex -ErrorAction SilentlyContinue)) {
@@ -36,12 +43,19 @@ else {
     "Rex already installed; upgrade with: winget upgrade --id Superlogical.RexServer --source rex"
 }
 
+# Allow the Rex port in from the tailnet only (Tailscale's address range).
+$ruleName = "Rex Server (tailnet)"
+Get-NetFirewallRule -DisplayName $ruleName -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+New-NetFirewallRule -DisplayName $ruleName -Direction Inbound -Protocol TCP -LocalPort $Port `
+    -RemoteAddress 100.64.0.0/10 -Action Allow | Out-Null
+
 # Safe to re-run: `-- <flags>` replaces the service's server flags.
-"Installing Rex server service (Tailscale hostname: $TailscaleHostname)..."
-rex server install -- --tailscale --tailscale-hostname $TailscaleHostname
+"Installing Rex server service (tailnet listener on port $Port)..."
+rex server install -- --extra-listen "tailnet://:$Port"
 
 rex server status
+
+$dnsName = (tailscale status --json | ConvertFrom-Json).Self.DNSName.TrimEnd(".")
 ""
-"If status shows a Tailscale sign-in link, open it once to add this device to the tailnet."
-"Then on the Mac: Rex > Settings > Remote Hosts > Add Remote Host..."
-"  URL: https://$TailscaleHostname.<tailnet>.ts.net"
+"On the Mac: Rex > Settings > Remote Hosts > Add Remote Host..."
+"  URL: http://${dnsName}:$Port"
