@@ -1,6 +1,10 @@
 PROMPT=''
 if [[ -n ${SSH_CONNECTION:-} ]]; then
   PROMPT='%F{#c678dd}[SSH]%f '
+elif [[ -n ${REX_BLOCK:-} && $OSTYPE != darwin* ]]; then
+  # Rex remote host: the remote Rex server starts the shell, not sshd, so
+  # SSH_CONNECTION is unset. Rex only runs as a client on the Mac.
+  PROMPT='%F{#c678dd}[REX]%f '
 fi
 PROMPT+='%{$fg[cyan]%}%n@%m%{$reset_color%} %(?:%{$fg[green]%}%2~:%{$fg[red]%}%2~)'
 PROMPT+=' $(git_prompt_info)'
