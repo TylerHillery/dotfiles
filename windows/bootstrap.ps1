@@ -1,5 +1,7 @@
 $ErrorActionPreference = "Stop"
 
+& (Join-Path $PSScriptRoot "scripts\remove-onedrive-folders.ps1")
+
 mise dot apply --yes
 
 & (Join-Path $PSScriptRoot "scripts\install-bash-preexec.ps1")

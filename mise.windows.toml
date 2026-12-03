@@ -39,10 +39,12 @@
 
 [tasks.bootstrap]
 description = "Run idempotent Windows setup and GUI app installs"
+dir = "{{cwd}}"
 run = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/bootstrap.ps1"
 
 [tasks."bootstrap:nvim"]
 description = "Install Windows Neovim config if missing"
+dir = "{{cwd}}"
 run = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/scripts/install-neovim-config.ps1"
 
 [tasks."bootstrap:rex-server"]
@@ -51,6 +53,12 @@ description = "Install the Rex server as a service listening on this machine's t
 dir = "{{cwd}}"
 run = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/scripts/install-rex-server.ps1"
 
+[tasks."bootstrap:remove-onedrive-folders"]
+description = "Point Documents, Desktop, etc. back at the user folder instead of OneDrive, and allow local scripts"
+dir = "{{cwd}}"
+run = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/scripts/remove-onedrive-folders.ps1"
+
 [tasks."dotfiles:update-differs"]
 description = "Update dotfile sources whose live targets differ"
+dir = "{{cwd}}"
 run = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/scripts/update-differing-dotfiles.ps1"
