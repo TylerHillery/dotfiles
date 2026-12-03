@@ -78,3 +78,39 @@ Stop:
 sudo tailscale serve --https=443 off
 systemctl --user disable --now opencode-server.service
 ```
+
+## Rex
+
+[Rex](https://www.superlogical.com/rex) is the terminal: an app on the Mac and
+a server (the multiplexer) on every machine. The Mac app connects to the other
+machines' servers as remote hosts.
+
+macOS (the app runs its own server):
+
+```bash
+mise run bootstrap:rex            # install Rex.app from the DMG (also part of bootstrap)
+mise run bootstrap:rex-settings   # font, theme, pane style; quit Rex first
+```
+
+Keybindings live in `mac/rex/init.lua`; reload with `rex config reload`.
+
+Linux / WSL2 (server only, reached over ssh):
+
+```bash
+mise run bootstrap:rex-server
+```
+
+Then on the Mac: Settings > Remote Hosts > Add Remote Host with
+`ssh://<host>` (e.g. `ssh://framework13-wsl`).
+
+Windows (server only, reached through Rex's built-in Tailscale since Windows
+itself isn't on the tailnet). From an administrator terminal:
+
+```powershell
+mise run bootstrap:rex-server
+```
+
+Open the Tailscale sign-in link that `rex server status` prints, then on the
+Mac add `https://<computername>-windows.<tailnet>.ts.net` as a remote host. The
+tailnet needs MagicDNS and HTTPS certificates enabled. Pass
+`-TailscaleHostname <name>` to the script to pick another device name.
