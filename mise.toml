@@ -84,6 +84,10 @@ run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash linux/install-win32yank.sh'
 description = "Install and start Tailscale on Linux"
 run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash linux/install-tailscale.sh'
 
+[tasks."bootstrap:rex-server"]
+description = "Install and start a personal Rex server for Rex for Mac to connect to over ssh"
+run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash linux/install-rex-server.sh'
+
 [tasks."bootstrap:opencode-server"]
 description = "Install and start the OpenCode user service"
 run = 'repo_dir="$(dirname "$(readlink -f "$HOME/.config/mise/config.toml")")" && bash "$repo_dir/linux/install-opencode-server.sh"'

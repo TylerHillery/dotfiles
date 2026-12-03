@@ -41,6 +41,7 @@ pre-packages = "bash mac/install-homebrew.sh"
 "~/.config/atuin/config.toml" = { source = "shared/atuin/config.toml", mode = "symlink" }
 "~/.config/ghostty/config" = { source = "mac/ghostty_config", mode = "symlink" }
 "~/.config/ghostty/vim.ghostty" = { source = "mac/vim.ghostty", mode = "symlink" }
+"~/.config/rex/init.lua" = { source = "mac/rex/init.lua", mode = "symlink" }
 "~/Library/Application Support/Code/User/settings.json" = { source = "mac/vscode_settings.jsonc", mode = "symlink" }
 "~/Library/Application Support/Code/User/keybindings.json" = { source = "mac/vscode_keybindings.jsonc", mode = "symlink" }
 "~/.oh-my-zsh/custom/themes/tylerhillery.zsh-theme" = { source = "shared/zsh/tylerhillery.zsh-theme", mode = "symlink" }
@@ -57,6 +58,14 @@ description = "Install GUI casks and Mac App Store apps from mac/Brewfile"
 # isn't on PATH yet (the pre-packages hook installs it in a separate process).
 run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && eval "$(/opt/homebrew/bin/brew shellenv)" && brew bundle --file mac/Brewfile'
 
+[tasks."bootstrap:rex"]
+description = "Install the Rex terminal from its DMG (no Homebrew cask yet)"
+run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash mac/install-rex.sh'
+
+[tasks."bootstrap:rex-settings"]
+description = "Apply Rex app settings init.lua can't set yet (quit Rex first)"
+run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash mac/rex/apply-settings.sh'
+
 [tasks.bootstrap]
 description = "Run idempotent macOS setup that does not fit declarative bootstrap"
 run = [
@@ -64,4 +73,6 @@ run = [
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:nvim',
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:vscode-extensions',
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:brew-bundle',
+  'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:rex',
+  'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:rex-settings',
 ]
