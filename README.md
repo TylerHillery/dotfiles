@@ -103,14 +103,15 @@ mise run bootstrap:rex-server
 Then on the Mac: Settings > Remote Hosts > Add Remote Host with
 `ssh://<host>` (e.g. `ssh://framework13-wsl`).
 
-Windows (server only, reached through Rex's built-in Tailscale since Windows
-itself isn't on the tailnet). From an administrator terminal:
+Windows (server only, listening on Windows' own Tailscale connection since
+Tailscale SSH doesn't support Windows). Install Tailscale on Windows first, then
+from an administrator terminal:
 
 ```powershell
 mise run bootstrap:rex-server
 ```
 
-Open the Tailscale sign-in link that `rex server status` prints, then on the
-Mac add `https://<computername>-windows.<tailnet>.ts.net` as a remote host. The
-tailnet needs MagicDNS and HTTPS certificates enabled. Pass
-`-TailscaleHostname <name>` to the script to pick another device name.
+On the Mac add the URL the script prints
+(`http://<computername>.<tailnet>.ts.net:7297`) as a remote host. Rex on
+Windows always starts PowerShell; `windows/powershell_profile.ps1` hands
+interactive Rex terminals over to Git Bash.

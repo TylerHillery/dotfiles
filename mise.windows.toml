@@ -27,6 +27,7 @@
 "~/.gitconfig" = { source = "windows/gitconfig", mode = "symlink" }
 "~/.config/atuin/config.toml" = { source = "windows/atuin_config.toml", mode = "symlink" }
 "~/Documents/WindowsPowerShell/Microsoft.PowerShell_profile.ps1" = { source = "windows/powershell_profile.ps1", mode = "symlink" }
+"~/Documents/PowerShell/Microsoft.PowerShell_profile.ps1" = { source = "windows/powershell_profile.ps1", mode = "symlink" }
 "~/AppData/Roaming/Code/User/settings.json" = { source = "windows/vscode/settings.jsonc", mode = "symlink" }
 "~/AppData/Roaming/Code/User/keybindings.json" = { source = "windows/vscode/keybindings.jsonc", mode = "symlink" }
 "~/AppData/Local/Packages/Microsoft.DesktopAppInstaller_8wekyb3d8bbwe/LocalState/settings.json" = { source = "windows/winget/settings.json", mode = "symlink" }

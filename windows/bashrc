@@ -49,7 +49,16 @@ prompt_parent_current_dir() {
   fi
 }
 
-PS1='\[\e[32m\]$(prompt_parent_current_dir)\[\e[0m\]\[\e[34m\]$(prompt_git_branch)\[\e[0m\]
+# [SSH] over ssh, [REX] in a terminal the Rex server started (reached from the
+# Mac, since Rex for Windows isn't in use here). Same tags as the zsh theme.
+prompt_tag=''
+if [ -n "${SSH_CONNECTION:-}" ]; then
+  prompt_tag='\[\e[38;2;198;120;221m\][SSH]\[\e[0m\] '
+elif [ -n "${REX_BLOCK:-}" ]; then
+  prompt_tag='\[\e[38;2;198;120;221m\][REX]\[\e[0m\] '
+fi
+
+PS1="$prompt_tag"'\[\e[32m\]$(prompt_parent_current_dir)\[\e[0m\]\[\e[34m\]$(prompt_git_branch)\[\e[0m\]
 \[\e[32;1m\]➜ \[\e[0m\]'
 
 #########
