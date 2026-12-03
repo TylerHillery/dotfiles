@@ -41,6 +41,8 @@ gh = "latest"
 pulumi = "latest"
 aws-cli = { version = "latest", os = ["linux"] }
 gcloud = { version = "latest", os = ["linux", "macos"] }
+pnpm = "latest"
+tree-sitter = "latest"
 
 
 [settings]
