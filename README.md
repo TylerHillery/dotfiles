@@ -94,14 +94,15 @@ mise run bootstrap:rex-settings   # font, theme, pane style; quit Rex first
 
 Keybindings live in `mac/rex/init.lua`; reload with `rex config reload`.
 
-Linux / WSL2 (server only, reached over ssh):
+Linux / WSL2 (server only, listening on the machine's own Tailscale connection,
+like Windows, so it doesn't depend on Tailscale SSH):
 
 ```bash
 mise run bootstrap:rex-server
 ```
 
-Then on the Mac: Settings > Remote Hosts > Add Remote Host with
-`ssh://<host>` (e.g. `ssh://framework13-wsl`).
+Then on the Mac: Settings > Remote Hosts, add the URL the script prints
+(`http://<host>.<tailnet>.ts.net:7297`, e.g. `http://framework13-wsl.<tailnet>.ts.net:7297`).
 
 Windows (server only, listening on Windows' own Tailscale connection since
 Tailscale SSH doesn't support Windows). Install Tailscale on Windows first, then

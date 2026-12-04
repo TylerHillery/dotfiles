@@ -85,7 +85,7 @@ description = "Install and start Tailscale on Linux"
 run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash linux/install-tailscale.sh'
 
 [tasks."bootstrap:rex-server"]
-description = "Install and start a personal Rex server for Rex for Mac to connect to over ssh"
+description = "Install and start a personal Rex server listening on this machine's tailnet connection"
 run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash linux/install-rex-server.sh'
 
 [tasks."bootstrap:opencode-server"]
