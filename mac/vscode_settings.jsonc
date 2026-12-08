@@ -148,4 +148,6 @@
   "redhat.telemetry.enabled": false,
   "chat.viewSessions.orientation": "stacked",
   "security.workspace.trust.untrustedFiles": "open",
+  "gitlens.mode.active": "zen",
+  "githubPullRequests.pullBranch": "never",
 }
