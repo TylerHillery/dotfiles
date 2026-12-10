@@ -1,11 +1,5 @@
 # shellcheck shell=bash
-# Bitwarden helpers for the secrets:* and bw:* mise tasks. Sourced, not run.
-#
-# Same pattern as the homelab repo: the Bitwarden session from `bw unlock` is
-# cached encrypted with your age key (fnox's age provider), so you type the
-# master password once per session instead of once per command. Secret values
-# only ever travel through environment variables and pipes, never command-line
-# arguments, so they don't show up in process listings or shell history.
+# Secret values go through env vars and pipes, never arguments.
 
 age_file="$HOME/.config/fnox/age.txt"
 local_config="$HOME/.config/dotfiles/fnox.local.toml"
@@ -22,12 +16,6 @@ require_login() {
 	fi
 }
 
-# Makes sure this machine has an age key and the local fnox config that holds
-# the encrypted session. An existing ~/.config/fnox/age.txt is kept. Otherwise
-# the key comes from the Bitwarden item fnox-age (the homelab's shared key,
-# found in its password, notes or a custom field), or, if that has none, a new
-# key is made here; the key only protects the cached session, which unlocking
-# again replaces, so a per-machine key is fine too. Needs BW_SESSION.
 install_age_key() {
 	mkdir -p "$(dirname "$age_file")"
 	install -d -m 700 "$(dirname "$local_config")"
@@ -44,7 +32,6 @@ install_age_key() {
 			echo "Installed the shared age key from the Bitwarden item fnox-age" >&2
 		else
 			rm -f "$tmp"
-			# Classic X25519 key; age 1.4 defaults to post-quantum keys.
 			(umask 077 && age-keygen -pq=false -o "$age_file" 2>/dev/null)
 			echo "No age key in the Bitwarden item fnox-age; created one for this machine at $age_file" >&2
 		fi
@@ -56,7 +43,6 @@ install_age_key() {
 			umask 077
 			printf '%s\n' \
 				'#:schema https://fnox.jdx.dev/schema.json' \
-				'# Local only (not in the dotfiles repo). bw_session caches BW_SESSION here.' \
 				'' \
 				'[providers.age]' \
 				'type = "age"' \
@@ -72,8 +58,6 @@ save_session() {
 	printf '%s' "$1" | fnox -c "$local_config" set BW_SESSION --provider age >/dev/null
 }
 
-# Prints a working BW_SESSION: the cached one if it still unlocks the vault,
-# otherwise it asks for the master password once and caches the new session.
 bw_session() {
 	require_login
 	local session=""
@@ -92,9 +76,7 @@ bw_session() {
 	printf '%s' "$session"
 }
 
-# bw_upsert_login NAME [USERNAME [URI...]]
-# Creates or updates the Bitwarden login item NAME with the password in
-# $SECRET_VALUE (and the username and URIs, if given). Needs BW_SESSION.
+# bw_upsert_login NAME [USERNAME [URI...]], password from $SECRET_VALUE
 bw_upsert_login() {
 	local name="$1" username="${2:-}"
 	shift 2 || shift $#

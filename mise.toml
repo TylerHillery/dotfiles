@@ -1,4 +1,3 @@
-# 2026.12.4+: opencode registry entry, settings.git, tap casks that need Ruby, merge dotfiles.
 min_version = { soft = "2026.12.6" }
 
 [tools]
@@ -18,7 +17,7 @@ atuin = "latest"
 delta = "latest"
 neovim = "latest"
 btop = { version = "latest", os = ["linux"] } # macOS: brew:btop (no aqua darwin build)
-opencode = "latest"
+opencode = "2"
 "aqua:quarto-dev/quarto-cli" = "latest"
 
 # Programming Languages
@@ -38,8 +37,8 @@ duckdb = "latest"
 
 # Vendor CLIs
 bitwarden = "latest"
-fnox = "latest" # reads secrets from Bitwarden; see fnox.toml and shared/secrets
-age = "latest" # encrypts the cached Bitwarden session
+fnox = "latest"
+age = "latest"
 gh = "latest"
 pulumi = "latest"
 aws-cli = { version = "latest", os = ["linux"] }
@@ -49,9 +48,6 @@ tree-sitter = "latest"
 
 
 [bootstrap.packages]
-# Shared CLI packages for macOS and Linux. With no manager prefix, mise picks
-# the machine's manager (apt on Ubuntu/WSL, brew on macOS); `names` covers
-# packages named differently. Windows gets these from winget/Git for Windows.
 git = { os = ["macos", "linux"] }
 tmux = { os = ["macos", "linux"] }
 make = { os = ["macos", "linux"] }
@@ -63,10 +59,6 @@ ninja = { os = ["macos", "linux"], names = { apt = "ninja-build" } }
 llvm = { os = ["macos", "linux"] }
 ffmpeg = { os = ["macos", "linux"] }
 
-# VS Code extensions, through the vscode package manager plugin in
-# shared/mise-plugins/vscode-extensions. [bootstrap.plugins] only takes git
-# URLs, so the bootstrap:vscode-extensions task links it (`mise plugins link`).
-# Extensions update themselves inside VS Code, so `apply` only installs missing ones.
 # Themes
 "vscode:pkief.material-icon-theme" = "latest"
 "vscode:zhuangtongfa.material-theme" = "latest"
@@ -139,10 +131,6 @@ ffmpeg = { os = ["macos", "linux"] }
 
 
 
-# Global git config, written key by key into ~/.gitconfig by `mise bootstrap`
-# (or `mise bootstrap settings apply git`). Keys not declared here are left
-# alone, so `gh auth setup-git` and `git config --global` still work.
-# Per-OS keys live in mise.<os>.toml.
 [bootstrap.settings.git]
 user.name = "Tyler Hillery"
 user.email = "tyhillery@gmail.com"
@@ -209,12 +197,15 @@ run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash shared/bootstrap/install-oh-my-zs
 
 [tasks."bootstrap:vscode-extensions"]
 description = "Link the vscode package plugin and install missing VS Code extensions"
-# Plain mise commands so this runs the same from bash and from Windows.
-dir = "{{cwd}}"
-run = [
-  "mise plugins link --force vscode shared/mise-plugins/vscode-extensions",
-  "mise bootstrap packages apply --manager vscode",
-]
+run = '''
+cd "${MISE_ORIGINAL_CWD:-$PWD}"
+if ! command -v code >/dev/null 2>&1; then
+  echo "code not found; skipping VS Code extensions"
+  exit 0
+fi
+mise plugins link --force vscode shared/mise-plugins/vscode-extensions
+mise bootstrap packages apply --manager vscode
+'''
 
 [tasks."vscode:extensions:missing"]
 description = "List installed VS Code extensions that mise.toml doesn't declare"

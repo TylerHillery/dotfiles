@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
-# Add or update a secret in Bitwarden, so it's on every device (including the
-# phone app) and readable by fnox. Usage:
-#   mise run secrets:add NAME [--generate] [--username USER] [--uri URL]...
-# Without --generate it asks for the value with hidden input; it never takes
-# the value as an argument. Then reference it from a fnox.toml:
-#   MY_SECRET = { provider = "bitwarden", value = "NAME" }
+# mise run secrets:add NAME [--generate] [--username USER] [--uri URL]...
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 

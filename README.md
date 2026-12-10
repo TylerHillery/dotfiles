@@ -65,56 +65,29 @@ mise run vscode:extensions:missing
 
 ## Secrets (Bitwarden + fnox)
 
-Secrets live in Bitwarden, so they're on every device, including the phone.
-fnox reads them for commands (`fnox.toml` names the items, never values). The
-Bitwarden session is cached encrypted with an age key (`~/.config/fnox/age.txt`),
-so you type the master password once, until Bitwarden locks the vault. The
-first unlock installs the key from the Bitwarden item `fnox-age` (private key
-in the password field, shared with the homelab), or makes one for this machine.
-
 ```bash
-bw login                                   # once per machine
-mise run bw:unlock                         # unlock once; later tasks reuse it
-mise run secrets:add NAME                  # hidden prompt; or --generate
-mise run secrets:add NAME --generate --username me --uri https://example.com
-mise run fnox:exec -- some-command         # runs with the secrets in fnox.toml
+bw login
+mise run bw:unlock                  # caches the session, age-encrypted
+mise run secrets:add NAME           # hidden prompt, or --generate [--username U] [--uri URL]
+mise run fnox:exec -- some-command  # with the secrets in fnox.toml
 ```
-
-Values are never passed as arguments, so they stay out of shell history.
 
 ## OpenCode server
 
-Both run `opencode serve` on `127.0.0.1:4096` and share it on the tailnet only
-with Tailscale Serve (not Funnel), for the mobile app and other devices.
-
-Password: fixed per machine, kept in the Bitwarden item
-`opencode-<host>-server` (username `opencode`, `<host>` = the Tailscale name,
-like `opencode-badger-server`), so the phone app logs in from Bitwarden. Run
-this once on each machine; it reuses the item's password or creates the item
-(`--rotate` makes a new one):
+`opencode serve` on `127.0.0.1:4096` as the `dev.mise.opencode-server` user
+service. Password from the Bitwarden item `opencode-<host>-server`:
 
 ```bash
 mise run opencode:password
 ```
 
-macOS: `mise bootstrap` loads the `opencode-server` LaunchAgent
-(`mise.macos.toml`) and runs `bootstrap:opencode-tailscale`.
-
-```bash
-launchctl kickstart -k gui/$(id -u)/dev.mise.opencode-server   # restart
-tail -f ~/Library/Logs/opencode-server.log                      # logs
-/Applications/Tailscale.app/Contents/MacOS/Tailscale serve --https=443 off   # stop sharing
-```
-
-Linux: `mise bootstrap` writes and starts the `opencode-server` user service
-(`mise.linux.toml`, unit `dev.mise.opencode-server`). Share it once with
-Tailscale Serve (Framework WSL instead routes it through Caddy; see the homelab
-repo's `infrastructure/ingress/framework13-wsl`):
+macOS shares it with Tailscale Serve (`bootstrap:opencode-tailscale`).
+Framework WSL routes it through Caddy (homelab repo,
+`infrastructure/ingress/framework13-wsl`), so don't point Serve at 4096 there.
+Other Linux machines:
 
 ```bash
 sudo tailscale serve --bg --https=443 http://127.0.0.1:4096
-systemctl --user restart dev.mise.opencode-server   # restart
-sudo tailscale serve --https=443 off                # stop sharing
 ```
 
 ## Rex

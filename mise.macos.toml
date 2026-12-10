@@ -2,7 +2,7 @@
 claude-code = "latest"
 
 [bootstrap.packages]
-# core (git, tmux, make, curl, ... are shared with Linux in mise.toml)
+# core
 "brew:telnet" = "latest"
 "brew:openssl@3" = "latest"
 "brew:mas" = "latest"
@@ -12,10 +12,6 @@ claude-code = "latest"
 # DBs
 "brew:libpq" = "latest"
 
-# GUI apps (Homebrew casks). `mise bootstrap` installs missing ones only;
-# upgrades are opt-in (`mise bootstrap packages upgrade`). Casks Homebrew
-# installed before they moved here stay Homebrew's: mise counts them as
-# installed and leaves upgrading them to `brew upgrade --cask`.
 # dev tools
 "brew-cask:google-chrome" = "latest"
 "brew-cask:ghostty" = "latest"
@@ -53,13 +49,12 @@ claude-code = "latest"
 "brew-cask:mitmproxy" = "latest"
 "brew-cask:android-platform-tools" = "latest"
 
-# Mac App Store apps, by App Store ID (needs brew:mas above and an App Store sign-in)
+# Mac App Store
 "mas:302584613" = "latest" # Kindle
 "mas:1475387142" = "latest" # Tailscale
 "mas:462062816" = "latest" # Microsoft PowerPoint
 "mas:1233965871" = "latest" # ScreenBrush
 
-# Homebrew is installed by the pre-packages hook below.
 
 [bootstrap.hooks]
 pre-packages = "bash mac/install-homebrew.sh"
@@ -67,7 +62,6 @@ pre-packages = "bash mac/install-homebrew.sh"
 [dotfiles]
 "~/.config/mise/config.toml" = { source = "mise.toml", mode = "symlink" }
 "~/.config/mise/config.macos.toml" = { source = "mise.macos.toml", mode = "symlink" }
-# merge: mise owns only the keys in the source; opencode keeps the ones it writes.
 "~/.config/opencode/cli.json/shared" = { source = "shared/opencode/cli.json", merge = true }
 "~/.config/opencode/opencode.json/shared" = { source = "shared/opencode/opencode.json", merge = true }
 "~/.zshrc" = { source = "mac/zshrc", mode = "symlink" }
@@ -84,8 +78,6 @@ pre-packages = "bash mac/install-homebrew.sh"
 login_shell = "/bin/zsh"
 
 [bootstrap.repos]
-# Fast-forwards to the branch on every `mise bootstrap`. Commit or stash local
-# changes (such as lazy-lock.json) first, or run `mise bootstrap --skip-dirty`.
 "~/.config/nvim" = { url = "https://github.com/TylerHillery/kickstart.nvim.git", ref = "mac" }
 
 [bootstrap.settings.git]
@@ -94,17 +86,12 @@ credential."https://dev.azure.com".useHttpPath = true
 [bootstrap.settings.macos.keyboard]
 press_and_hold = false
 
-# Rex's Settings window, stored in ~/Library/Preferences/com.superlogical.rex.plist
-# (init.lua's rex.set only knows resume rules today). Rex may overwrite these
-# when it quits; `mise bootstrap status` shows any drift. The theme is binary
-# data mise can't write, so mac/rex/apply-settings.sh still sets that.
 [bootstrap.settings.macos.defaults."com.superlogical.rex"]
 "Workspace.terminalFontName" = "JetBrainsMono Nerd Font Mono"
 "Workspace.terminalFontPointSize" = 16.0
 "Workspace.terminalCopyOnSelect" = true
 "Workspace.terminalCursorBlinkIntervalMilliseconds" = 0
 "Workspace.terminalAllowsLigatures" = false
-# Panes: compact spacing, with headers
 "Workspace.paneDensity" = "compact"
 "Workspace.paneHeaderVisibility" = "always"
 "Workspace.showsPaneHeaders" = true
@@ -119,12 +106,8 @@ run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash mac/rex/apply-settings.sh'
 
 [tasks."bootstrap:opencode-tailscale"]
 description = "Share the OpenCode server (port 4096) on the tailnet with Tailscale Serve"
-# Tailscale keeps Serve config across restarts; re-running just re-applies it.
-# Tailnet-only: `tailscale serve`, not `tailscale funnel`.
-# The App Store Tailscale's CLI is inside the app (zshrc only aliases it).
 run = '''
 ts=/Applications/Tailscale.app/Contents/MacOS/Tailscale
-# On a new Mac, Tailscale needs signing in first; skip instead of failing bootstrap.
 if ! "$ts" status >/dev/null 2>&1; then
 	echo "Tailscale isn't running or signed in; open it, sign in, then: mise run bootstrap:opencode-tailscale"
 	exit 0
@@ -140,6 +123,5 @@ run = [
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:oh-my-zsh',
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:vscode-extensions',
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:rex',
-  # Rex is usually open, and the theme only applies while it's quit; don't fail the run over it.
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && (mise run bootstrap:rex-settings || echo "Skipped the Rex theme; quit Rex and run: mise run bootstrap:rex-settings")',
 ]

@@ -7,8 +7,7 @@ local function extension_id(name)
     return name
 end
 
--- `code --update-extensions` would update every extension, so reinstall each
--- requested one with --force, which moves it to the latest version.
+-- --update-extensions would update every extension, not just these.
 function PLUGIN:PackageUpgrade(ctx)
     for _, pkg in ipairs(ctx.packages) do
         local id = extension_id(pkg.name)

@@ -19,7 +19,6 @@
 [dotfiles]
 "~/.config/mise/config.toml" = { source = "mise.toml", mode = "symlink" }
 "~/.config/mise/config.windows.toml" = { source = "mise.windows.toml", mode = "symlink" }
-# merge: mise owns only the keys in the source; opencode keeps the ones it writes.
 "~/.config/opencode/cli.json/shared" = { source = "shared/opencode/cli.json", merge = true }
 "~/.config/opencode/opencode.json/shared" = { source = "shared/opencode/opencode.json", merge = true }
 "~/.bashrc" = { source = "windows/bashrc", mode = "symlink" }
@@ -38,10 +37,8 @@
 "~/AppData/Local/Microsoft/PowerToys/Keyboard Manager/editorSettings.json" = { source = "windows/powertoys/Keyboard Manager/editorSettings.json", mode = "symlink" }
 
 [bootstrap.repos]
-# windows/bootstrap.ps1 applies this with `mise bootstrap repos apply`.
 "~/AppData/Local/nvim" = { url = "https://github.com/TylerHillery/kickstart.nvim.git", ref = "windows" }
 
-# Windows-only git keys, on top of the shared ones in mise.toml.
 [bootstrap.settings.git]
 # Keep Unix-style line endings in the working tree; normalize CRLF to LF on commit.
 core.autocrlf = "input"
@@ -50,7 +47,6 @@ core.safecrlf = "warn"
 core.fscache = true
 core.symlinks = true
 credential."https://dev.azure.com".useHttpPath = true
-# Git for Windows defaults that were in the old gitconfig
 diff.astextplain.textconv = "astextplain"
 http.sslBackend = "schannel"
 filter.lfs.clean = "git-lfs clean -- %f"
@@ -58,8 +54,7 @@ filter.lfs.smudge = "git-lfs smudge -- %f"
 filter.lfs.process = "git-lfs filter-process"
 filter.lfs.required = true
 
-# The opencode-server service in mise.toml runs a shell launcher; not on Windows.
-# (A service replaces as a whole across files, so this repeats scope and command.)
+# Opts Windows out of the opencode-server service in mise.toml.
 [bootstrap.services.opencode-server]
 scope = "user"
 command = "~/.local/bin/opencode-server"
@@ -69,6 +64,14 @@ state = "absent"
 description = "Run idempotent Windows setup and GUI app installs"
 dir = "{{cwd}}"
 run = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/bootstrap.ps1"
+
+[tasks."bootstrap:vscode-extensions"]
+description = "Link the vscode package plugin and install missing VS Code extensions"
+dir = "{{cwd}}"
+run = [
+  "mise plugins link --force vscode shared/mise-plugins/vscode-extensions",
+  "mise bootstrap packages apply --manager vscode",
+]
 
 [tasks."bootstrap:rex-server"]
 description = "Install the Rex server as a service listening on this machine's tailnet connection (run as administrator)"

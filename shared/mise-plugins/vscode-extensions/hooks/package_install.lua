@@ -1,7 +1,6 @@
 local cmd = require("cmd")
 
--- Extension IDs are spliced into the command (sh -c on Unix, cmd /C on
--- Windows, which quote differently), so only allow publisher.name characters.
+-- IDs are spliced into sh -c / cmd /C, which quote differently.
 local function extension_id(name)
     if not name:match("^[%w][%w%-]*%.[%w][%w%-%.]*$") then
         error("not a VS Code extension ID: " .. name)

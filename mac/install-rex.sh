@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Install the Rex terminal (https://www.superlogical.com/rex) from its DMG.
-# There is no Homebrew cask yet (and `brew "rex"` is an unrelated formula), so
-# it can't be a brew-cask: package in mise.macos.toml.
+# No Homebrew cask yet (`brew "rex"` is an unrelated formula).
 set -euo pipefail
 
 dmg_url="https://blob.superlogical.com/download/rex-app/stable/latest.dmg"

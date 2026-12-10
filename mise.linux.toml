@@ -1,5 +1,4 @@
 [bootstrap.packages]
-# git, tmux, make, curl, wget, tree, cmake, ninja, llvm and ffmpeg are shared with macOS in mise.toml
 "apt:zsh" = "latest"
 "apt:ca-certificates" = "latest"
 "apt:build-essential" = "latest"
@@ -32,7 +31,6 @@ run = "sudo apt-get autoremove --purge && sudo apt-get autoclean"
 "~/.vscode-server/data/Machine/settings.json" = { source = "linux/vscode_settings.jsonc", mode = "symlink" }
 "~/.config/mise/config.toml" = { source = "mise.toml", mode = "symlink" }
 "~/.config/mise/config.linux.toml" = { source = "mise.linux.toml", mode = "symlink" }
-# merge: mise owns only the keys in the source; opencode keeps the ones it writes.
 "~/.config/opencode/cli.json/shared" = { source = "shared/opencode/cli.json", merge = true }
 "~/.config/opencode/opencode.json/shared" = { source = "shared/opencode/opencode.json", merge = true }
 "~/.aws/config" = { source = "shared/aws/config", mode = "symlink" }
@@ -40,21 +38,15 @@ run = "sudo apt-get autoremove --purge && sudo apt-get autoclean"
 "~/.tmux.conf" = { source = "shared/tmux.conf", mode = "symlink" }
 "~/.config/atuin/config.toml" = { source = "shared/atuin/config.toml", mode = "symlink" }
 "~/.oh-my-zsh/custom/themes/tylerhillery.zsh-theme" = { source = "shared/zsh/tylerhillery.zsh-theme", mode = "symlink" }
-# Rex server systemd drop-in; bootstrap:rex-server installs and restarts rex.service.
 "~/.config/systemd/user/rex.service.d/tailnet.conf" = { source = "linux/systemd/user/rex.service.d/tailnet.conf", mode = "symlink" }
 
-# Keep the Rex server running from login. The package enables only rex.socket,
-# which starts the server on first local use, so until then the tailnet
-# listener (port 7297, from the tailnet.conf drop-in) doesn't exist and Rex
-# for Mac gets "connection refused". This enables the package's own unit.
+# The package only enables rex.socket, so the tailnet listener is down until first local use.
 [bootstrap.services.rex]
 scope = "user"
 state = "running"
 enabled = true
 
 [bootstrap.repos]
-# Fast-forwards to the branch on every `mise bootstrap`. Commit or stash local
-# changes (such as lazy-lock.json) first, or run `mise bootstrap --skip-dirty`.
 "~/.config/nvim" = { url = "https://github.com/TylerHillery/kickstart.nvim.git", ref = "mac" }
 
 [bootstrap.user]

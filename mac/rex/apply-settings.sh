@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
-# Apply the Rex theme. The other Rex settings are declared in mise.macos.toml
-# ([bootstrap.settings.macos.defaults."com.superlogical.rex"]); the theme is
-# binary plist data, which mise can't declare.
-#
-# Rex must be quit first, or it may overwrite these values when it exits.
+# The theme is binary plist data, which mise can't declare. Quit Rex first, or it
+# overwrites this when it exits.
 set -euo pipefail
 
 domain="com.superlogical.rex"
@@ -11,9 +8,7 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 theme_id="custom-E0B95551-071A-4737-B155-8B619D648D1E"
 themes_hex="$(xxd -p "$script_dir/custom-themes.json" | tr -d '\n')"
-# Skip when Rex already has this theme (and can stay open). Rex re-serializes
-# the JSON, so compare it parsed rather than byte for byte. plutil can't
-# address the key because its name contains a dot, hence Python.
+# Rex re-serializes the JSON, and plutil can't address a key with a dot in it.
 theme_applied() {
 	[ "$(defaults read "$domain" Workspace.darkThemeID 2>/dev/null || true)" = "$theme_id" ] &&
 		defaults export "$domain" - 2>/dev/null | /usr/bin/python3 -I -c '

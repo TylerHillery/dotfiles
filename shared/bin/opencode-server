@@ -1,11 +1,5 @@
 #!/bin/sh
-# Starts the OpenCode server for the opencode-server service (LaunchAgent on
-# macOS, systemd user unit on Linux; see mise.<os>.toml). Linked to
-# ~/.local/bin/opencode-server by [dotfiles].
-#
-# Uses the fixed password in ~/.config/opencode/server-password, written by
-# `mise run opencode:password` from Bitwarden. Without that file, opencode
-# makes up a new password each start and prints it to the log.
+# Without the password file, opencode prints a random password at each start.
 password_file="$HOME/.config/opencode/server-password"
 if [ -r "$password_file" ]; then
 	OPENCODE_SERVER_PASSWORD="$(cat "$password_file")"

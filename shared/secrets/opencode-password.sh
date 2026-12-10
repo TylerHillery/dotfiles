@@ -1,14 +1,5 @@
 #!/usr/bin/env bash
-# Give this machine's OpenCode server a fixed password from Bitwarden, so the
-# phone app can log in with the saved Bitwarden item. One item per machine,
-# named opencode-<host>-server (like opencode-badger-server), where <host> is
-# the machine's Tailscale name. An existing item's password is reused; the
-# item is created the first time.
-#
-# Writes it to ~/.config/opencode/server-password (mode 600, not in the repo),
-# which ~/.local/bin/opencode-server reads at start, then restarts the server.
-#   mise run opencode:password            # use (or create) this machine's item
-#   mise run opencode:password --rotate   # generate a new password
+# Item: opencode-<host>-server, <host> = Tailscale name. --rotate makes a new password.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -16,7 +7,6 @@ rotate=false
 [ "${1:-}" = "--rotate" ] && rotate=true
 password_file="$HOME/.config/opencode/server-password"
 
-# The App Store Tailscale's CLI is inside the app on macOS.
 ts="$(command -v tailscale || true)"
 [ -x /Applications/Tailscale.app/Contents/MacOS/Tailscale ] && ts=/Applications/Tailscale.app/Contents/MacOS/Tailscale
 dns_name=""
@@ -43,6 +33,8 @@ if ! $rotate && [ -n "$existing" ]; then
 else
 	SECRET_VALUE="$(generate_secret)"
 	export SECRET_VALUE
+	# Keep an existing item's URLs (WSL's is the Caddy hostname, not ts.net).
+	[ -n "$existing" ] && uris=()
 	bw_upsert_login "$item" opencode ${uris[@]+"${uris[@]}"}
 fi
 unset existing

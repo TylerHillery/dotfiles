@@ -29,8 +29,6 @@ fi
 # flags; those go in a systemd drop-in instead.
 rex server install
 
-# The tailnet drop-in is linked into ~/.config/systemd/user/rex.service.d by
-# mise.linux.toml [dotfiles].
 if [ ! -e "$HOME/.config/systemd/user/rex.service.d/tailnet.conf" ]; then
 	echo "The Rex tailnet drop-in isn't linked yet; run mise dot apply first" >&2
 	exit 1

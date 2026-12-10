@@ -17,7 +17,6 @@ tracked_extensions="$(mktemp)"
 installed_extensions="$(mktemp)"
 trap 'rm -f "$tracked_extensions" "$installed_extensions"' EXIT
 
-# Declared as "vscode:<id>" = ... entries in [bootstrap.packages].
 sed -n 's/^"vscode:\([^"]*\)".*/\1/p' "$extensions_file" |
 	tr '[:upper:]' '[:lower:]' |
 	sort -u >"$tracked_extensions"
