@@ -25,7 +25,10 @@ export BW_SESSION
 bw sync >/dev/null
 
 export ITEM_NAME="$item"
-existing="$(bw list items --search "$item" | jq -r '[.[] | select(.name == env.ITEM_NAME)] | if length == 1 then .[0].login.password // "" else "" end')"
+item_json="$(bw list items --search "$item" | jq -c '[.[] | select(.name == env.ITEM_NAME)] | if length == 1 then .[0] else {} end')"
+existing="$(jq -r '.login.password // ""' <<<"$item_json")"
+saved_uri="$(jq -r '.login.uris[0].uri // ""' <<<"$item_json")"
+unset item_json
 
 if ! $rotate && [ -n "$existing" ]; then
 	SECRET_VALUE="$existing"
@@ -49,4 +52,4 @@ case "$(uname -s)" in
 Darwin) launchctl kickstart -k "gui/$(id -u)/dev.mise.opencode-server" && echo "Restarted the OpenCode server" ;;
 Linux) systemctl --user restart dev.mise.opencode-server && echo "Restarted the OpenCode server" ;;
 esac
-echo "Phone: log in to ${uris[0]:-this machine} with the Bitwarden item \"$item\" (username opencode)."
+echo "Phone: log in to ${saved_uri:-${uris[0]:-this machine}} with the Bitwarden item \"$item\" (username opencode)."
