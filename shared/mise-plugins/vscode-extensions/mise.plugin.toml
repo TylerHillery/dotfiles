@@ -1,0 +1,4 @@
+[package-manager]
+requires = ["code"]
+supports_version_pins = false
+os = ["macos", "linux", "windows"]

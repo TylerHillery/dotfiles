@@ -45,6 +45,112 @@ pnpm = "latest"
 tree-sitter = "latest"
 
 
+[bootstrap.packages]
+# VS Code extensions, through the vscode package manager plugin in
+# shared/mise-plugins/vscode-extensions. [bootstrap.plugins] only takes git
+# URLs, so the bootstrap:vscode-extensions task links it (`mise plugins link`).
+# Extensions update themselves inside VS Code, so `apply` only installs missing ones.
+# Themes
+"vscode:pkief.material-icon-theme" = "latest"
+"vscode:zhuangtongfa.material-theme" = "latest"
+
+# Editor workflow
+"vscode:vscodevim.vim" = "latest"
+"vscode:eamodio.gitlens" = "latest"
+"vscode:streetsidesoftware.code-spell-checker" = "latest"
+"vscode:hverlin.mise-vscode" = "latest"
+"vscode:mikestead.dotenv" = "latest"
+"vscode:tamasfe.even-better-toml" = "latest"
+"vscode:bierner.markdown-mermaid" = "latest"
+"vscode:github.vscode-github-actions" = "latest"
+"vscode:github.vscode-pull-request-github" = "latest"
+"vscode:bbenoist.nix" = "latest"
+"vscode:foxundermoon.shell-format" = "latest"
+"vscode:ms-vscode.hexeditor" = "latest"
+"vscode:ms-vscode.powershell" = "latest"
+
+# Containers
+"vscode:ms-azuretools.vscode-containers" = "latest"
+"vscode:ms-azuretools.vscode-docker" = "latest"
+
+# dbt
+"vscode:altimateai.vscode-altimate-mcp-server" = "latest"
+"vscode:innoverio.vscode-dbt-power-user" = "latest"
+
+# Python
+"vscode:astral-sh.ty" = "latest"
+"vscode:charliermarsh.ruff" = "latest"
+"vscode:ms-python.debugpy" = "latest"
+"vscode:ms-python.python" = "latest"
+"vscode:ms-python.vscode-pylance" = "latest"
+"vscode:ms-python.vscode-python-envs" = "latest"
+"vscode:ms-toolsai.jupyter" = "latest"
+"vscode:ms-toolsai.jupyter-keymap" = "latest"
+"vscode:ms-toolsai.jupyter-renderers" = "latest"
+"vscode:ms-toolsai.vscode-jupyter-cell-tags" = "latest"
+"vscode:ms-toolsai.vscode-jupyter-slideshow" = "latest"
+
+# C and C++
+"vscode:llvm-vs-code-extensions.vscode-clangd" = "latest"
+"vscode:llvm-vs-code-extensions.vscode-mlir" = "latest"
+"vscode:ms-vscode.cmake-tools" = "latest"
+"vscode:ms-vscode.cpptools-extension-pack" = "latest"
+"vscode:ms-vscode.cpptools-themes" = "latest"
+"vscode:ms-vscode.cpptools" = "latest"
+"vscode:ms-vscode.cpp-devtools" = "latest"
+"vscode:vadimcn.vscode-lldb" = "latest"
+"vscode:xaver.clang-format" = "latest"
+
+# Rust
+"vscode:rust-lang.rust-analyzer" = "latest"
+
+# Go
+"vscode:golang.go" = "latest"
+
+# Mojo
+"vscode:modular-mojotools.vscode-mojo" = "latest"
+
+# Java
+"vscode:redhat.java" = "latest"
+"vscode:vscjava.vscode-gradle" = "latest"
+"vscode:vscjava.vscode-java-debug" = "latest"
+"vscode:vscjava.vscode-java-dependency" = "latest"
+"vscode:vscjava.vscode-java-pack" = "latest"
+"vscode:vscjava.vscode-java-test" = "latest"
+"vscode:vscjava.vscode-maven" = "latest"
+
+# Remote development
+"vscode:ms-vscode-remote.remote-containers" = "latest"
+"vscode:ms-vscode-remote.remote-ssh" = "latest"
+"vscode:ms-vscode-remote.remote-ssh-edit" = "latest"
+"vscode:ms-vscode-remote.vscode-remote-extensionpack" = "latest"
+"vscode:ms-vscode.remote-explorer" = "latest"
+"vscode:ms-vscode.remote-server" = "latest"
+"vscode:ms-vscode-remote.remote-wsl" = "latest"
+"vscode:ms-vsliveshare.vsliveshare" = "latest"
+"vscode:tailscale.vscode-tailscale" = "latest"
+
+# Web development
+"vscode:biomejs.biome" = "latest"
+"vscode:esbenp.prettier-vscode" = "latest"
+"vscode:dbaeumer.vscode-eslint" = "latest"
+"vscode:yoavbls.pretty-ts-errors" = "latest"
+"vscode:samuelcolvin.jinjahtml" = "latest"
+"vscode:denoland.vscode-deno" = "latest"
+"vscode:ritwickdey.liveserver" = "latest"
+"vscode:bradlc.vscode-tailwindcss" = "latest"
+"vscode:quarto.quarto" = "latest"
+
+# DevOps
+"vscode:coolbear.systemd-unit-file" = "latest"
+"vscode:hashicorp.hcl" = "latest"
+"vscode:hashicorp.terraform" = "latest"
+
+# Networking
+"vscode:matthewpi.caddyfile-support" = "latest"
+"vscode:zhanghanwang.p4-lang" = "latest"
+
+
 [settings]
 idiomatic_version_file_enable_tools = ["python", "node"]
 status.missing_tools = "never"
@@ -61,12 +167,17 @@ description = "Install oh-my-zsh if missing"
 run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash shared/bootstrap/install-oh-my-zsh.sh'
 
 [tasks."bootstrap:vscode-extensions"]
-description = "Install shared VS Code extensions"
-run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash shared/bootstrap/install-vscode-extensions.sh shared/vscode/extensions.txt'
+description = "Link the vscode package plugin and install missing VS Code extensions"
+# Plain mise commands so this runs the same from bash and from Windows.
+dir = "{{cwd}}"
+run = [
+  "mise plugins link --force vscode shared/mise-plugins/vscode-extensions",
+  "mise bootstrap packages apply --manager vscode",
+]
 
 [tasks."vscode:extensions:missing"]
-description = "Compare installed VS Code extensions with shared/vscode/extensions.txt"
-run = 'repo_dir="$(dirname "$(readlink -f "$HOME/.config/mise/config.toml")")" && bash "$repo_dir/shared/bootstrap/check-vscode-extensions.sh" "$repo_dir/shared/vscode/extensions.txt"'
+description = "List installed VS Code extensions that mise.toml doesn't declare"
+run = 'repo_dir="$(dirname "$(readlink -f "$HOME/.config/mise/config.toml")")" && bash "$repo_dir/shared/bootstrap/check-vscode-extensions.sh" "$repo_dir/mise.toml"'
 
 [tasks."bootstrap:nvim"]
 description = "Install Neovim config if missing"

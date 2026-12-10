@@ -22,10 +22,57 @@ claude-code = "latest"
 # DBs
 "brew:libpq" = "latest"
 
-# GUI casks and Mac App Store apps live in mac/Brewfile and are installed by the
-# `bootstrap` task via `brew bundle`. mise's brew-cask provider can't install
-# casks with binary/manpage/pkg artifacts (vscode, datagrip, orbstack, ...), so
-# real Homebrew owns them. Homebrew is installed by the pre-packages hook below.
+# GUI apps (Homebrew casks). `mise bootstrap` installs missing ones only;
+# upgrades are opt-in (`mise bootstrap packages upgrade`). Casks Homebrew
+# installed before they moved here stay Homebrew's: mise counts them as
+# installed and leaves upgrading them to `brew upgrade --cask`.
+# dev tools
+"brew-cask:google-chrome" = "latest"
+"brew-cask:ghostty" = "latest"
+"brew-cask:visual-studio-code" = "latest"
+"brew-cask:datagrip" = "latest"
+"brew-cask:orbstack" = "latest"
+"brew-cask:lens" = "latest"
+"brew-cask:wireshark-app" = "latest"
+"brew-cask:ngrok" = "latest"
+"brew-cask:yaak" = "latest"
+"brew-cask:bitwarden" = "latest"
+"brew-cask:utm" = "latest"
+
+# productivity
+"brew-cask:alt-tab" = "latest"
+"brew-cask:rectangle" = "latest"
+"brew-cask:linear" = "latest"
+"brew-cask:notion" = "latest"
+"brew-cask:reader" = "latest"
+"brew-cask:anki" = "latest"
+"brew-cask:readdle-spark" = "latest"
+"brew-cask:quarto" = "latest"
+"brew-cask:obs" = "latest"
+"brew-cask:zoom" = "latest"
+"brew-cask:slack" = "latest"
+"brew-cask:discord" = "latest"
+"brew-cask:displaylink" = "latest"
+# Hex is installed by the bootstrap:hex task: its tap publishes no metadata,
+# and mise needs Ruby 3 to read the tap's cask file.
+
+# other
+"brew-cask:font-jetbrains-mono-nerd-font" = "latest"
+"brew-cask:spotify" = "latest"
+"brew-cask:betterdisplay" = "latest"
+"brew-cask:logi-options+" = "latest"
+"brew-cask:logitune" = "latest"
+"brew-cask:mitmproxy" = "latest"
+"brew-cask:android-platform-tools" = "latest"
+
+# Mac App Store apps, by App Store ID (needs brew:mas above and an App Store sign-in)
+"mas:302584613" = "latest" # Kindle
+"mas:1475387142" = "latest" # Tailscale
+"mas:462058435" = "latest" # Microsoft Excel
+"mas:462062816" = "latest" # Microsoft PowerPoint
+"mas:1233965871" = "latest" # ScreenBrush
+
+# Homebrew is installed by the pre-packages hook below.
 
 [bootstrap.hooks]
 pre-packages = "bash mac/install-homebrew.sh"
@@ -52,15 +99,13 @@ login_shell = "/bin/zsh"
 [bootstrap.macos.keyboard]
 press_and_hold = false
 
-[tasks."bootstrap:brew-bundle"]
-description = "Install GUI casks and Mac App Store apps from mac/Brewfile"
-# eval shellenv so brew is found on a fresh machine where /opt/homebrew/bin
-# isn't on PATH yet (the pre-packages hook installs it in a separate process).
-run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && eval "$(/opt/homebrew/bin/brew shellenv)" && brew bundle --file mac/Brewfile'
-
 [tasks."bootstrap:rex"]
 description = "Install the Rex terminal from its DMG (no Homebrew cask yet)"
 run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash mac/install-rex.sh'
+
+[tasks."bootstrap:hex"]
+description = "Install Hex dictation (and its hex CLI) with Homebrew if missing"
+run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash mac/install-hex.sh'
 
 [tasks."bootstrap:rex-settings"]
 description = "Apply Rex app settings init.lua can't set yet (quit Rex first)"
@@ -72,7 +117,8 @@ run = [
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:oh-my-zsh',
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:nvim',
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:vscode-extensions',
-  'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:brew-bundle',
+  'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:hex',
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:rex',
-  'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:rex-settings',
+  # Rex is usually open, and its settings only apply while it's quit; don't fail the run over it.
+  'cd "${MISE_ORIGINAL_CWD:-$PWD}" && (mise run bootstrap:rex-settings || echo "Skipped Rex settings; quit Rex and run: mise run bootstrap:rex-settings")',
 ]

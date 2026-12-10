@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-extensions_file="${1:?usage: check-vscode-extensions.sh <extensions-file>}"
+extensions_file="${1:?usage: check-vscode-extensions.sh <mise.toml>}"
 
 if ! command -v code >/dev/null 2>&1; then
 	echo "code not found; skipping VS Code extension check"
@@ -17,7 +17,8 @@ tracked_extensions="$(mktemp)"
 installed_extensions="$(mktemp)"
 trap 'rm -f "$tracked_extensions" "$installed_extensions"' EXIT
 
-grep -vE '^\s*(#|$)' "$extensions_file" |
+# Declared as "vscode:<id>" = ... entries in [bootstrap.packages].
+sed -n 's/^"vscode:\([^"]*\)".*/\1/p' "$extensions_file" |
 	tr '[:upper:]' '[:lower:]' |
 	sort -u >"$tracked_extensions"
 
