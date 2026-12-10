@@ -60,73 +60,73 @@ llvm = { os = ["macos", "linux"] }
 ffmpeg = { os = ["macos", "linux"] }
 
 # Themes
-"vscode:pkief.material-icon-theme" = "latest"
-"vscode:zhuangtongfa.material-theme" = "latest"
+"vscode:pkief.material-icon-theme" = { os = ["macos", "windows"] }
+"vscode:zhuangtongfa.material-theme" = { os = ["macos", "windows"] }
 
 # Editor workflow
-"vscode:vscodevim.vim" = "latest"
-"vscode:eamodio.gitlens" = "latest"
-"vscode:streetsidesoftware.code-spell-checker" = "latest"
-"vscode:hverlin.mise-vscode" = "latest"
-"vscode:mikestead.dotenv" = "latest"
-"vscode:tamasfe.even-better-toml" = "latest"
-"vscode:bierner.markdown-mermaid" = "latest"
-"vscode:github.vscode-github-actions" = "latest"
-"vscode:github.vscode-pull-request-github" = "latest"
-"vscode:foxundermoon.shell-format" = "latest"
-"vscode:ms-vscode.hexeditor" = "latest"
-"vscode:ms-vscode.powershell" = "latest"
+"vscode:vscodevim.vim" = { os = ["macos", "windows"] }
+"vscode:eamodio.gitlens" = { os = ["macos", "windows"] }
+"vscode:streetsidesoftware.code-spell-checker" = { os = ["macos", "windows"] }
+"vscode:hverlin.mise-vscode" = { os = ["macos", "windows"] }
+"vscode:mikestead.dotenv" = { os = ["macos", "windows"] }
+"vscode:tamasfe.even-better-toml" = { os = ["macos", "windows"] }
+"vscode:bierner.markdown-mermaid" = { os = ["macos", "windows"] }
+"vscode:github.vscode-github-actions" = { os = ["macos", "windows"] }
+"vscode:github.vscode-pull-request-github" = { os = ["macos", "windows"] }
+"vscode:foxundermoon.shell-format" = { os = ["macos", "windows"] }
+"vscode:ms-vscode.hexeditor" = { os = ["macos", "windows"] }
+"vscode:ms-vscode.powershell" = { os = ["macos", "windows"] }
 
 # Containers
-"vscode:ms-azuretools.vscode-containers" = "latest"
-"vscode:ms-azuretools.vscode-docker" = "latest"
+"vscode:ms-azuretools.vscode-containers" = { os = ["macos", "windows"] }
+"vscode:ms-azuretools.vscode-docker" = { os = ["macos", "windows"] }
 
 
 # Python
-"vscode:astral-sh.ty" = "latest"
-"vscode:charliermarsh.ruff" = "latest"
-"vscode:ms-python.debugpy" = "latest"
-"vscode:ms-python.python" = "latest"
+"vscode:astral-sh.ty" = { os = ["macos", "windows"] }
+"vscode:charliermarsh.ruff" = { os = ["macos", "windows"] }
+"vscode:ms-python.debugpy" = { os = ["macos", "windows"] }
+"vscode:ms-python.python" = { os = ["macos", "windows"] }
 
 # C and C++
-"vscode:llvm-vs-code-extensions.vscode-clangd" = "latest"
-"vscode:llvm-vs-code-extensions.vscode-mlir" = "latest"
-"vscode:ms-vscode.cmake-tools" = "latest"
-"vscode:ms-vscode.cpptools-extension-pack" = "latest"
-"vscode:ms-vscode.cpptools-themes" = "latest"
-"vscode:ms-vscode.cpptools" = "latest"
-"vscode:ms-vscode.cpp-devtools" = "latest"
-"vscode:vadimcn.vscode-lldb" = "latest"
-"vscode:xaver.clang-format" = "latest"
+"vscode:llvm-vs-code-extensions.vscode-clangd" = { os = ["macos", "windows"] }
+"vscode:llvm-vs-code-extensions.vscode-mlir" = { os = ["macos", "windows"] }
+"vscode:ms-vscode.cmake-tools" = { os = ["macos", "windows"] }
+"vscode:ms-vscode.cpptools-extension-pack" = { os = ["macos", "windows"] }
+"vscode:ms-vscode.cpptools-themes" = { os = ["macos", "windows"] }
+"vscode:ms-vscode.cpptools" = { os = ["macos", "windows"] }
+"vscode:ms-vscode.cpp-devtools" = { os = ["macos", "windows"] }
+"vscode:vadimcn.vscode-lldb" = { os = ["macos", "windows"] }
+"vscode:xaver.clang-format" = { os = ["macos", "windows"] }
 
 # Rust
-"vscode:rust-lang.rust-analyzer" = "latest"
+"vscode:rust-lang.rust-analyzer" = { os = ["macos", "windows"] }
 
 # Go
-"vscode:golang.go" = "latest"
+"vscode:golang.go" = { os = ["macos", "windows"] }
 
 # Mojo
-"vscode:modular-mojotools.vscode-mojo" = "latest"
+"vscode:modular-mojotools.vscode-mojo" = { os = ["macos", "windows"] }
 
 
 # Remote development
-"vscode:ms-vscode-remote.remote-containers" = "latest"
-"vscode:ms-vscode-remote.remote-ssh" = "latest"
-"vscode:ms-vscode-remote.remote-ssh-edit" = "latest"
-"vscode:ms-vscode-remote.vscode-remote-extensionpack" = "latest"
-"vscode:ms-vscode.remote-explorer" = "latest"
-"vscode:ms-vscode.remote-server" = "latest"
-"vscode:ms-vscode-remote.remote-wsl" = "latest"
-"vscode:ms-vsliveshare.vsliveshare" = "latest"
-"vscode:tailscale.vscode-tailscale" = "latest"
+"vscode:ms-vscode-remote.remote-containers" = { os = ["macos", "windows"] }
+"vscode:ms-vscode-remote.remote-ssh" = { os = ["macos", "windows"] }
+"vscode:ms-vscode-remote.remote-ssh-edit" = { os = ["macos", "windows"] }
+"vscode:ms-vscode-remote.vscode-remote-extensionpack" = { os = ["macos", "windows"] }
+"vscode:ms-vscode.remote-explorer" = { os = ["macos", "windows"] }
+"vscode:ms-vscode.remote-server" = { os = ["macos", "windows"] }
+"vscode:ms-vscode-remote.remote-wsl" = { os = ["macos", "windows"] }
+"vscode:ms-vsliveshare.vsliveshare" = { os = ["macos", "windows"] }
+"vscode:tailscale.vscode-tailscale" = { os = ["macos", "windows"] }
 
 # Web development
-"vscode:biomejs.biome" = "latest"
-"vscode:esbenp.prettier-vscode" = "latest"
-"vscode:dbaeumer.vscode-eslint" = "latest"
-"vscode:yoavbls.pretty-ts-errors" = "latest"
-"vscode:ritwickdey.liveserver" = "latest"
-"vscode:quarto.quarto" = "latest"
+"vscode:biomejs.biome" = { os = ["macos", "windows"] }
+"vscode:esbenp.prettier-vscode" = { os = ["macos", "windows"] }
+"vscode:dbaeumer.vscode-eslint" = { os = ["macos", "windows"] }
+"vscode:yoavbls.pretty-ts-errors" = { os = ["macos", "windows"] }
+"vscode:ritwickdey.liveserver" = { os = ["macos", "windows"] }
+"vscode:quarto.quarto" = { os = ["macos", "windows"] }
 
 
 

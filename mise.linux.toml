@@ -60,7 +60,3 @@ run = [
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:win32yank',
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:wsl-conf',
 ]
-
-[settings]
-# No plain-shell `code` on Linux, so skip the vscode: packages.
-system_packages.managers = ["apt"]
