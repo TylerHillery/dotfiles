@@ -105,10 +105,10 @@ press_and_hold = false
 "Workspace.terminalCopyOnSelect" = true
 "Workspace.terminalCursorBlinkIntervalMilliseconds" = 0
 "Workspace.terminalAllowsLigatures" = false
-# Panes: compact spacing, no headers
+# Panes: compact spacing, with headers
 "Workspace.paneDensity" = "compact"
-"Workspace.paneHeaderVisibility" = "never"
-"Workspace.showsPaneHeaders" = false
+"Workspace.paneHeaderVisibility" = "always"
+"Workspace.showsPaneHeaders" = true
 
 [tasks."bootstrap:rex"]
 description = "Install the Rex terminal from its DMG (no Homebrew cask yet)"
