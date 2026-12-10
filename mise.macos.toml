@@ -32,7 +32,6 @@ claude-code = "latest"
 "brew-cask:visual-studio-code" = "latest"
 "brew-cask:datagrip" = "latest"
 "brew-cask:orbstack" = "latest"
-"brew-cask:lens" = "latest"
 "brew-cask:wireshark-app" = "latest"
 "brew-cask:ngrok" = "latest"
 "brew-cask:yaak" = "latest"
@@ -53,8 +52,7 @@ claude-code = "latest"
 "brew-cask:slack" = "latest"
 "brew-cask:discord" = "latest"
 "brew-cask:displaylink" = "latest"
-# Hex is installed by the bootstrap:hex task: its tap publishes no metadata,
-# and mise needs Ruby 3 to read the tap's cask file.
+"brew-cask:anomalyco/tap/hex" = "latest"
 
 # other
 "brew-cask:font-jetbrains-mono-nerd-font" = "latest"
@@ -103,10 +101,6 @@ press_and_hold = false
 description = "Install the Rex terminal from its DMG (no Homebrew cask yet)"
 run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash mac/install-rex.sh'
 
-[tasks."bootstrap:hex"]
-description = "Install Hex dictation (and its hex CLI) with Homebrew if missing"
-run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash mac/install-hex.sh'
-
 [tasks."bootstrap:rex-settings"]
 description = "Apply Rex app settings init.lua can't set yet (quit Rex first)"
 run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash mac/rex/apply-settings.sh'
@@ -117,7 +111,6 @@ run = [
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:oh-my-zsh',
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:nvim',
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:vscode-extensions',
-  'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:hex',
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:rex',
   # Rex is usually open, and its settings only apply while it's quit; don't fail the run over it.
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && (mise run bootstrap:rex-settings || echo "Skipped Rex settings; quit Rex and run: mise run bootstrap:rex-settings")',
