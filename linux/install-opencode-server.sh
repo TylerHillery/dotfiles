@@ -11,13 +11,11 @@ if ! systemctl --user status >/dev/null 2>&1; then
 	exit 1
 fi
 
-service_dir="$HOME/.config/systemd/user"
-repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-service_src="$repo_dir/linux/systemd/user/opencode-server.service"
-service_dst="$service_dir/opencode-server.service"
-
-mkdir -p "$service_dir"
-ln -sf "$service_src" "$service_dst"
+# The unit is linked into ~/.config/systemd/user by mise.linux.toml [dotfiles].
+if [ ! -e "$HOME/.config/systemd/user/opencode-server.service" ]; then
+	echo "opencode-server.service isn't linked yet; run mise dot apply first" >&2
+	exit 1
+fi
 
 systemctl --user daemon-reload
 systemctl --user enable --now opencode-server.service

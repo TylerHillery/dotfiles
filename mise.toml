@@ -1,4 +1,5 @@
-min_version = { soft = "2026.9.9" }
+# 2026.12.4+: opencode registry entry, settings.git, tap casks that need Ruby, merge dotfiles.
+min_version = { soft = "2026.12.6" }
 
 [tools]
 # Core
@@ -17,7 +18,7 @@ atuin = "latest"
 delta = "latest"
 neovim = "latest"
 btop = { version = "latest", os = ["linux"] } # macOS: brew:btop (no aqua darwin build)
-"npm:@opencode/cli" = { version = "latest", allow_builds = ["@opencode/cli"] }
+opencode = "latest"
 "aqua:quarto-dev/quarto-cli" = "latest"
 
 # Programming Languages
@@ -46,6 +47,20 @@ tree-sitter = "latest"
 
 
 [bootstrap.packages]
+# Shared CLI packages for macOS and Linux. With no manager prefix, mise picks
+# the machine's manager (apt on Ubuntu/WSL, brew on macOS); `names` covers
+# packages named differently. Windows gets these from winget/Git for Windows.
+git = { os = ["macos", "linux"] }
+tmux = { os = ["macos", "linux"] }
+make = { os = ["macos", "linux"] }
+curl = { os = ["macos", "linux"] }
+wget = { os = ["macos", "linux"] }
+tree = { os = ["macos", "linux"] }
+cmake = { os = ["macos", "linux"] }
+ninja = { os = ["macos", "linux"], names = { apt = "ninja-build" } }
+llvm = { os = ["macos", "linux"] }
+ffmpeg = { os = ["macos", "linux"] }
+
 # VS Code extensions, through the vscode package manager plugin in
 # shared/mise-plugins/vscode-extensions. [bootstrap.plugins] only takes git
 # URLs, so the bootstrap:vscode-extensions task links it (`mise plugins link`).
@@ -122,6 +137,26 @@ tree-sitter = "latest"
 
 
 
+# Global git config, written key by key into ~/.gitconfig by `mise bootstrap`
+# (or `mise bootstrap settings apply git`). Keys not declared here are left
+# alone, so `gh auth setup-git` and `git config --global` still work.
+# Per-OS keys live in mise.<os>.toml.
+[bootstrap.settings.git]
+user.name = "Tyler Hillery"
+user.email = "tyhillery@gmail.com"
+init.defaultBranch = "main"
+pull.rebase = true
+rerere.enabled = true
+core.pager = "delta"
+interactive.diffFilter = "delta --color-only"
+delta.navigate = true # n and N move between diff sections
+delta.side-by-side = true
+merge.conflictStyle = "zdiff3"
+# Checking out someone else's branch doesn't set it as upstream.
+branch.autoSetupMerge = false
+credential."https://github.com".helper = "!gh auth git-credential"
+credential."https://gist.github.com".helper = "!gh auth git-credential"
+
 [settings]
 idiomatic_version_file_enable_tools = ["python", "node"]
 status.missing_tools = "never"
@@ -149,10 +184,6 @@ run = [
 [tasks."vscode:extensions:missing"]
 description = "List installed VS Code extensions that mise.toml doesn't declare"
 run = 'repo_dir="$(dirname "$(readlink -f "$HOME/.config/mise/config.toml")")" && bash "$repo_dir/shared/bootstrap/check-vscode-extensions.sh" "$repo_dir/mise.toml"'
-
-[tasks."bootstrap:nvim"]
-description = "Install Neovim config if missing"
-run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash shared/bootstrap/install-neovim-config.sh'
 
 [tasks."bootstrap:wsl-conf"]
 description = "Apply WSL system config when running inside WSL"

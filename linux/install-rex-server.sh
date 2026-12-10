@@ -29,10 +29,12 @@ fi
 # flags; those go in a systemd drop-in instead.
 rex server install
 
-repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-dropin_dir="$HOME/.config/systemd/user/rex.service.d"
-mkdir -p "$dropin_dir"
-ln -sf "$repo_dir/linux/systemd/user/rex.service.d/tailnet.conf" "$dropin_dir/tailnet.conf"
+# The tailnet drop-in is linked into ~/.config/systemd/user/rex.service.d by
+# mise.linux.toml [dotfiles].
+if [ ! -e "$HOME/.config/systemd/user/rex.service.d/tailnet.conf" ]; then
+	echo "The Rex tailnet drop-in isn't linked yet; run mise dot apply first" >&2
+	exit 1
+fi
 systemctl --user daemon-reload
 
 if ! rex server status 2>/dev/null | grep -q '^listener: tailnet'; then

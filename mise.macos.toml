@@ -2,19 +2,9 @@
 claude-code = "latest"
 
 [bootstrap.packages]
-# core
-"brew:git" = "latest"
-"brew:tmux" = "latest"
-"brew:make" = "latest"
-"brew:curl" = "latest"
-"brew:wget" = "latest"
-"brew:tree" = "latest"
+# core (git, tmux, make, curl, ... are shared with Linux in mise.toml)
 "brew:telnet" = "latest"
 "brew:openssl@3" = "latest"
-"brew:llvm" = "latest"
-"brew:cmake" = "latest"
-"brew:ninja" = "latest"
-"brew:ffmpeg" = "latest"
 "brew:mas" = "latest"
 "brew:scrcpy" = "latest"
 "brew:btop" = "latest"
@@ -78,9 +68,9 @@ pre-packages = "bash mac/install-homebrew.sh"
 [dotfiles]
 "~/.config/mise/config.toml" = { source = "mise.toml", mode = "symlink" }
 "~/.config/mise/config.macos.toml" = { source = "mise.macos.toml", mode = "symlink" }
-"~/.config/opencode/cli.json" = { source = "shared/opencode/cli.json", mode = "symlink" }
-"~/.config/opencode/opencode.json" = { source = "shared/opencode/opencode.json", mode = "symlink" }
-"~/.gitconfig" = { source = "mac/gitconfig", mode = "symlink" }
+# merge: mise owns only the keys in the source; opencode keeps the ones it writes.
+"~/.config/opencode/cli.json/shared" = { source = "shared/opencode/cli.json", merge = true }
+"~/.config/opencode/opencode.json/shared" = { source = "shared/opencode/opencode.json", merge = true }
 "~/.zshrc" = { source = "mac/zshrc", mode = "symlink" }
 "~/.tmux.conf" = { source = "shared/tmux.conf", mode = "symlink" }
 "~/.config/atuin/config.toml" = { source = "shared/atuin/config.toml", mode = "symlink" }
@@ -94,24 +84,46 @@ pre-packages = "bash mac/install-homebrew.sh"
 [bootstrap.user]
 login_shell = "/bin/zsh"
 
-[bootstrap.macos.keyboard]
+[bootstrap.repos]
+# Fast-forwards to the branch on every `mise bootstrap`. Commit or stash local
+# changes (such as lazy-lock.json) first, or run `mise bootstrap --skip-dirty`.
+"~/.config/nvim" = { url = "https://github.com/TylerHillery/kickstart.nvim.git", ref = "mac" }
+
+[bootstrap.settings.git]
+credential."https://dev.azure.com".useHttpPath = true
+
+[bootstrap.settings.macos.keyboard]
 press_and_hold = false
+
+# Rex's Settings window, stored in ~/Library/Preferences/com.superlogical.rex.plist
+# (init.lua's rex.set only knows resume rules today). Rex may overwrite these
+# when it quits; `mise bootstrap status` shows any drift. The theme is binary
+# data mise can't write, so mac/rex/apply-settings.sh still sets that.
+[bootstrap.settings.macos.defaults."com.superlogical.rex"]
+"Workspace.terminalFontName" = "JetBrainsMono Nerd Font Mono"
+"Workspace.terminalFontPointSize" = 16.0
+"Workspace.terminalCopyOnSelect" = true
+"Workspace.terminalCursorBlinkIntervalMilliseconds" = 0
+"Workspace.terminalAllowsLigatures" = false
+# Panes: compact spacing, no headers
+"Workspace.paneDensity" = "compact"
+"Workspace.paneHeaderVisibility" = "never"
+"Workspace.showsPaneHeaders" = false
 
 [tasks."bootstrap:rex"]
 description = "Install the Rex terminal from its DMG (no Homebrew cask yet)"
 run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash mac/install-rex.sh'
 
 [tasks."bootstrap:rex-settings"]
-description = "Apply Rex app settings init.lua can't set yet (quit Rex first)"
+description = "Apply the Rex theme, which mise can't declare (quit Rex first)"
 run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash mac/rex/apply-settings.sh'
 
 [tasks.bootstrap]
 description = "Run idempotent macOS setup that does not fit declarative bootstrap"
 run = [
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:oh-my-zsh',
-  'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:nvim',
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:vscode-extensions',
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:rex',
-  # Rex is usually open, and its settings only apply while it's quit; don't fail the run over it.
-  'cd "${MISE_ORIGINAL_CWD:-$PWD}" && (mise run bootstrap:rex-settings || echo "Skipped Rex settings; quit Rex and run: mise run bootstrap:rex-settings")',
+  # Rex is usually open, and the theme only applies while it's quit; don't fail the run over it.
+  'cd "${MISE_ORIGINAL_CWD:-$PWD}" && (mise run bootstrap:rex-settings || echo "Skipped the Rex theme; quit Rex and run: mise run bootstrap:rex-settings")',
 ]
