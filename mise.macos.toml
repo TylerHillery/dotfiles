@@ -56,7 +56,6 @@ claude-code = "latest"
 # Mac App Store apps, by App Store ID (needs brew:mas above and an App Store sign-in)
 "mas:302584613" = "latest" # Kindle
 "mas:1475387142" = "latest" # Tailscale
-"mas:462058435" = "latest" # Microsoft Excel
 "mas:462062816" = "latest" # Microsoft PowerPoint
 "mas:1233965871" = "latest" # ScreenBrush
 
@@ -118,9 +117,26 @@ run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash mac/install-rex.sh'
 description = "Apply the Rex theme, which mise can't declare (quit Rex first)"
 run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash mac/rex/apply-settings.sh'
 
+[tasks."bootstrap:opencode-tailscale"]
+description = "Share the OpenCode server (port 4096) on the tailnet with Tailscale Serve"
+# Tailscale keeps Serve config across restarts; re-running just re-applies it.
+# Tailnet-only: `tailscale serve`, not `tailscale funnel`.
+# The App Store Tailscale's CLI is inside the app (zshrc only aliases it).
+run = '''
+ts=/Applications/Tailscale.app/Contents/MacOS/Tailscale
+# On a new Mac, Tailscale needs signing in first; skip instead of failing bootstrap.
+if ! "$ts" status >/dev/null 2>&1; then
+	echo "Tailscale isn't running or signed in; open it, sign in, then: mise run bootstrap:opencode-tailscale"
+	exit 0
+fi
+"$ts" serve --bg --https=443 http://127.0.0.1:4096
+echo "OpenCode: https://$("$ts" status --json | jq -r '.Self.DNSName' | sed 's/\.$//')"
+'''
+
 [tasks.bootstrap]
 description = "Run idempotent macOS setup that does not fit declarative bootstrap"
 run = [
+  'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:opencode-tailscale',
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:oh-my-zsh',
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:vscode-extensions',
   'cd "${MISE_ORIGINAL_CWD:-$PWD}" && mise run bootstrap:rex',

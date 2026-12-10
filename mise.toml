@@ -38,6 +38,8 @@ duckdb = "latest"
 
 # Vendor CLIs
 bitwarden = "latest"
+fnox = "latest" # reads secrets from Bitwarden; see fnox.toml and shared/secrets
+age = "latest" # encrypts the cached Bitwarden session
 gh = "latest"
 pulumi = "latest"
 aws-cli = { version = "latest", os = ["linux"] }
@@ -157,6 +159,39 @@ branch.autoSetupMerge = false
 credential."https://github.com".helper = "!gh auth git-credential"
 credential."https://gist.github.com".helper = "!gh auth git-credential"
 
+[tasks."bw:unlock"]
+description = "Unlock Bitwarden and cache the session (age-encrypted) for the secrets tasks"
+interactive = true
+run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash shared/secrets/unlock.sh'
+
+[tasks."secrets:add"]
+description = "Add or update a Bitwarden secret: NAME [--generate] [--username U] [--uri URL]..."
+interactive = true
+raw_args = true
+run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash shared/secrets/add.sh "$@"'
+
+[tasks."fnox:exec"]
+description = "Run a command with the secrets in fnox.toml"
+interactive = true
+raw_args = true
+run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash shared/secrets/fnox-exec.sh "$@"'
+
+[tasks."opencode:password"]
+description = "Give this machine's OpenCode server the shared password from Bitwarden (--rotate for a new one)"
+interactive = true
+raw_args = true
+run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash shared/secrets/opencode-password.sh "$@"'
+
+[bootstrap.services.opencode-server]
+scope = "user"
+description = "OpenCode HTTP server"
+command = "~/.local/bin/opencode-server"
+working_directory = "~"
+requires_tools = true
+
+[dotfiles]
+"~/.local/bin/opencode-server" = { source = "shared/bin/opencode-server", mode = "symlink", variants = [{ os = "macos" }, { os = "linux" }] }
+
 [settings]
 idiomatic_version_file_enable_tools = ["python", "node"]
 status.missing_tools = "never"
@@ -200,7 +235,3 @@ run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash linux/install-tailscale.sh'
 [tasks."bootstrap:rex-server"]
 description = "Install and start a personal Rex server listening on this machine's tailnet connection"
 run = 'cd "${MISE_ORIGINAL_CWD:-$PWD}" && bash linux/install-rex-server.sh'
-
-[tasks."bootstrap:opencode-server"]
-description = "Install and start the OpenCode user service"
-run = 'repo_dir="$(dirname "$(readlink -f "$HOME/.config/mise/config.toml")")" && bash "$repo_dir/linux/install-opencode-server.sh"'

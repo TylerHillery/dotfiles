@@ -1,0 +1,15 @@
+#:schema https://fnox.jdx.dev/schema.json
+# Secrets for `mise run fnox:exec -- <command>`, read from Bitwarden. Values
+# stay in the vault; this file only names the items, so it's safe to commit.
+# Add one with `mise run secrets:add NAME`, then reference it here, using the
+# homelab naming (<scope>-<system>-<purpose>, kebab-case), for example:
+#   SOME_TOKEN = { value = "service-name-token/password", description = "..." }
+# OpenCode server passwords (opencode-<host>-server) are per machine, so
+# `mise run opencode:password` reads them directly instead.
+default_provider = "bitwarden"
+if_missing = "error"
+
+[providers.bitwarden]
+type = "bitwarden"
+
+[secrets]

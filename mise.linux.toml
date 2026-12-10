@@ -40,9 +40,17 @@ run = "sudo apt-get autoremove --purge && sudo apt-get autoclean"
 "~/.tmux.conf" = { source = "shared/tmux.conf", mode = "symlink" }
 "~/.config/atuin/config.toml" = { source = "shared/atuin/config.toml", mode = "symlink" }
 "~/.oh-my-zsh/custom/themes/tylerhillery.zsh-theme" = { source = "shared/zsh/tylerhillery.zsh-theme", mode = "symlink" }
-# systemd user units; bootstrap:opencode-server and bootstrap:rex-server enable them.
-"~/.config/systemd/user/opencode-server.service" = { source = "linux/systemd/user/opencode-server.service", mode = "symlink" }
+# Rex server systemd drop-in; bootstrap:rex-server installs and restarts rex.service.
 "~/.config/systemd/user/rex.service.d/tailnet.conf" = { source = "linux/systemd/user/rex.service.d/tailnet.conf", mode = "symlink" }
+
+# Keep the Rex server running from login. The package enables only rex.socket,
+# which starts the server on first local use, so until then the tailnet
+# listener (port 7297, from the tailnet.conf drop-in) doesn't exist and Rex
+# for Mac gets "connection refused". This enables the package's own unit.
+[bootstrap.services.rex]
+scope = "user"
+state = "running"
+enabled = true
 
 [bootstrap.repos]
 # Fast-forwards to the branch on every `mise bootstrap`. Commit or stash local

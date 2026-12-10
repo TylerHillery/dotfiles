@@ -58,6 +58,13 @@ filter.lfs.smudge = "git-lfs smudge -- %f"
 filter.lfs.process = "git-lfs filter-process"
 filter.lfs.required = true
 
+# The opencode-server service in mise.toml runs a shell launcher; not on Windows.
+# (A service replaces as a whole across files, so this repeats scope and command.)
+[bootstrap.services.opencode-server]
+scope = "user"
+command = "~/.local/bin/opencode-server"
+state = "absent"
+
 [tasks.bootstrap]
 description = "Run idempotent Windows setup and GUI app installs"
 dir = "{{cwd}}"
